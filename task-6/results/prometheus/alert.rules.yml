@@ -1,0 +1,29 @@
+groups:
+  - name: batch-processing-alerts
+    rules:
+      - alert: BatchProcessingApplicationDown
+        expr: up{job="batch-processing"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Spring Batch application is unavailable"
+          description: "Prometheus cannot scrape /actuator/prometheus for more than 30 seconds."
+
+      - alert: SpringBatchJobFailed
+        expr: batch_job_last_success{job="importProductJob"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Spring Batch job failed"
+          description: "Last importProductJob execution did not finish successfully."
+
+      - alert: SpringBatchJobSlow
+        expr: batch_job_last_duration_milliseconds{job="importProductJob"} > 300000
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Spring Batch job duration is above SLA"
+          description: "Last importProductJob execution took more than 5 minutes."

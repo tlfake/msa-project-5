@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analytics-postgres
+  namespace: task3
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: analytics-postgres
+  template:
+    metadata:
+      labels:
+        app: analytics-postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:15
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5432
+          envFrom:
+            - secretRef:
+                name: analytics-postgres-secret
+          volumeMounts:
+            - name: init-sql
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+            - name: exports
+              mountPath: /exports
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+            initialDelaySeconds: 5
+            periodSeconds: 5
+      volumes:
+        - name: init-sql
+          configMap:
+            name: analytics-postgres-init
+        - name: exports
+          persistentVolumeClaim:
+            claimName: analytics-exports-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: analytics-postgres
+  namespace: task3
+spec:
+  selector:
+    app: analytics-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432

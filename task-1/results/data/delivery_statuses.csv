@@ -1,0 +1,16 @@
+order_id,customer_id,status,amount
+1001,501,delivered,1290.50
+1002,502,delivered,2240.00
+1003,503,in_transit,980.20
+1004,504,delivered,1799.90
+1005,505,failed,840.10
+1006,506,delivered,4150.00
+1007,507,delivered,750.00
+1008,508,returned,610.75
+1009,509,delivered,1190.00
+1010,510,in_transit,530.30
+1011,511,delivered,2890.00
+1012,512,delivered,320.00
+1013,513,delivered,1480.45
+1014,514,delivered,970.00
+1015,515,delivered,650.00

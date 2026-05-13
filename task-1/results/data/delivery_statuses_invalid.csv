@@ -1,0 +1,4 @@
+order_id,customer_id,status,amount
+2001,701,delivered,1290.50
+2002,702,failed,not-a-number
+2003,703,returned,990.00

@@ -1,0 +1,6 @@
+k8s/
+screenshots/
+README.md
+.git/
+**/__pycache__/
+**/*.py[cod]

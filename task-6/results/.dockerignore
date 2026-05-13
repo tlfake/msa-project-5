@@ -1,0 +1,7 @@
+.gradle/
+build/
+screenshots/
+*.md
+*.mmd
+*.png
+**/__pycache__/
