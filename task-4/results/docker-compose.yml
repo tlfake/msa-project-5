@@ -1,0 +1,35 @@
+name: task4-spring-batch
+
+services:
+  postgresdb:
+    image: postgres:15
+    restart: unless-stopped
+    env_file: ./.env
+    environment:
+      - POSTGRES_USER=$POSTGRESDB_USER
+      - POSTGRES_PASSWORD=$POSTGRESDB_ROOT_PASSWORD
+      - POSTGRES_DB=$POSTGRESDB_DATABASE
+    ports:
+      - $POSTGRESDB_LOCAL_PORT:$POSTGRESDB_DOCKER_PORT
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    volumes:
+      - productsdb-data:/var/lib/postgresql/data
+      - ./src/main/resources/schema-all.sql:/docker-entrypoint-initdb.d/01-schema-all.sql:ro
+      - ./src/main/resources/loyality_data.csv:/docker-entrypoint-initdb.d/loyality_data.csv:ro
+
+  app:
+    depends_on:
+      postgresdb:
+        condition: service_healthy
+    image: batch-processing
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    restart: no
+
+volumes:
+  productsdb-data:

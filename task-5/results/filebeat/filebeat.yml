@@ -1,0 +1,22 @@
+filebeat.inputs:
+  - type: log
+    enabled: true
+    paths:
+      - /usr/share/filebeat/app-logs/*.log
+    json.keys_under_root: true
+    json.add_error_key: true
+    fields_under_root: true
+    fields:
+      service: batch-processing
+      environment: local
+
+processors:
+  - add_host_metadata: {}
+
+output.logstash:
+  hosts: ["logstash:5044"]
+
+logging.level: info
+logging.to_files: false
+logging.to_syslog: false
+ssl.verification_mode: none

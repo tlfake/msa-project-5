@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: Spring Batch
+    orgId: 1
+    folder: Task 6
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /etc/grafana/provisioning/dashboards

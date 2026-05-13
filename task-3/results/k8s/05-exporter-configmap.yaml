@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shipments-exporter-config
+  namespace: task3
+data:
+  DB_HOST: analytics-postgres
+  DB_PORT: "5432"
+  OUTPUT_DIR: /exports

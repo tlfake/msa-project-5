@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: analytics-postgres-init
+  namespace: task3
+data:
+  01-init.sql: |
+    CREATE TABLE IF NOT EXISTS shipments (
+        id BIGSERIAL PRIMARY KEY,
+        shipment_date DATE NOT NULL,
+        origin_city TEXT NOT NULL,
+        destination_city TEXT NOT NULL,
+        driver_id BIGINT NOT NULL,
+        vehicle_id BIGINT NOT NULL,
+        client_id BIGINT NOT NULL,
+        status TEXT NOT NULL,
+        weight_kg NUMERIC(12, 2) NOT NULL,
+        revenue NUMERIC(12, 2) NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_shipments_shipment_date ON shipments (shipment_date);
+
+    INSERT INTO shipments (
+        shipment_date,
+        origin_city,
+        destination_city,
+        driver_id,
+        vehicle_id,
+        client_id,
+        status,
+        weight_kg,
+        revenue
+    )
+    SELECT
+        CURRENT_DATE,
+        origin_city,
+        destination_city,
+        1000 + series_number,
+        2000 + series_number,
+        3000 + ((series_number - 1) % 5),
+        CASE WHEN series_number % 7 = 0 THEN 'delayed' ELSE 'delivered' END,
+        150 + series_number * 12.5,
+        5000 + series_number * 735.25
+    FROM (
+        SELECT
+            gs AS series_number,
+            (ARRAY['Moscow', 'Saint Petersburg', 'Kazan', 'Nizhny Novgorod', 'Samara'])[1 + ((gs - 1) % 5)] AS origin_city,
+            (ARRAY['Yekaterinburg', 'Novosibirsk', 'Perm', 'Krasnodar', 'Voronezh'])[1 + ((gs + 1) % 5)] AS destination_city
+        FROM generate_series(1, 20) AS gs
+    ) seeded_shipments
+    ON CONFLICT DO NOTHING;
